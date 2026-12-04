@@ -70,7 +70,7 @@ class Day3(title: String) : DayX(title) {
 }
 
 fun main() {
-    val day = Day3("Day 2: Foggy Forest ")
+    val day = Day3("Day 3: Foggy Forest")
     day.solve()
     // Part 1: 281
     // Part 2: 944
