@@ -7,44 +7,49 @@ abstract class DayX(val title: String = "") {
 
     protected abstract fun part2(): Any
 
-    private fun runPart1() {
-        val sw = Stopwatch.createStarted()
-        println("Part 1:")
-        val result = part1()
-        println(" - Result: $result")
-        println(" - Time: $sw")
-    }
+    private fun runPart(part: () -> Any): Pair<String, String> {
+        val stopwatch = Stopwatch.createStarted()
+        val result = runCatching(part)
+        stopwatch.stop()
+        val text = result.fold(Any::toString) { "Exception: ${it.message ?: it.javaClass.simpleName}" }
 
-    private fun runPart2() {
-        val sw = Stopwatch.createStarted()
-        println("Part 2:")
-        val result = part2()
-        println(" - Result: $result")
-        println(" - Time: $sw")
+        return text to stopwatch.toString()
     }
 
     fun solve() {
         println(title.ifEmpty { this.javaClass.simpleName })
         val exampleInput = readExampleInput()
         if (exampleInput != null) {
-            println("=== EXAMPLE INPUT ===")
             input = exampleInput
-            solveInternal()
+            solveInternal("EXAMPLE")
         }
         input = readInput()
-        println("=== REAL INPUT ===")
-        println("-----------------")
-        runPart1()
-        println("-----------------")
-        runPart2()
-        println("-----------------")
+        solveInternal("REAL")
     }
 
-    private fun solveInternal() {
-        println("-----------------")
-        runPart1()
-        println("-----------------")
-        runPart2()
-        println("-----------------")
+    private fun solveInternal(title: String) {
+        val (firstResult, firstTime) = runPart(::part1)
+        val (secondResult, secondTime) = runPart(::part2)
+        val labelWidth = 7
+        val partWidth = maxOf(
+            "Part 1".length,
+            firstResult.length,
+            secondResult.length,
+            firstTime.length,
+            secondTime.length,
+        )
+
+        val partBorder = "-".repeat(partWidth + 2)
+        val border = "+${"-".repeat(labelWidth + 2)}+$partBorder+$partBorder+"
+        fun row(label: String, first: String, second: String) {
+            println("| ${label.padEnd(labelWidth)} | ${first.padEnd(partWidth)} | ${second.padEnd(partWidth)} |")
+        }
+
+        println(border)
+        row(title, "Part 1", "Part 2")
+        println(border)
+        row("Result", firstResult, secondResult)
+        row("Timing", firstTime, secondTime)
+        println(border)
     }
 }
