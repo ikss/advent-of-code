@@ -14,3 +14,21 @@ fun mapToLong(s: String): Long? = s.trim().takeIf { it.isNotBlank() }?.toLong()
 fun String.splitToNumbers(delimiter: Char = ' '): Sequence<Long> = this.splitToSequence(delimiter).mapNotNull(::mapToLong)
 
 fun Long.concat(other: Long): Long = "$this$other".toLong()
+
+fun List<String>.splitBy(predicate: (String) -> Boolean): List<List<String>> {
+    val result = ArrayList<List<String>>()
+
+    var tempResult = ArrayList<String>()
+    for (line in this) {
+        if (predicate.invoke(line)) {
+            result.add(tempResult)
+            tempResult = ArrayList()
+        } else {
+            tempResult.add(line)
+        }
+    }
+    if (tempResult.isNotEmpty()) {
+        result.add(tempResult)
+    }
+    return result
+}
