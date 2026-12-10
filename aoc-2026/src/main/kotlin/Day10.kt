@@ -17,9 +17,9 @@ class Day10(title: String) : DayX(title) {
         return result
     }
 
-    private fun bfs(robot: Point, grid: CharGrid): Long {
-        val queue = java.util.ArrayDeque<Pair<Point, Long>>()
-        queue.offer(robot to 0L)
+    private fun bfs(robot: Point, grid: CharGrid): Int {
+        val queue = java.util.ArrayDeque<Pair<Point, Int>>()
+        queue.offer(robot to 0)
 
         val visited = HashSet<Point>()
         visited.add(robot)
@@ -50,33 +50,41 @@ class Day10(title: String) : DayX(title) {
         return result
     }
 
-    private fun getSameInstructions(grid: CharGrid): Long {
+    internal fun getSameInstructions(grid: CharGrid): Int {
         val robots = grid.findAll('@')
         val shelters = grid.findAll('S')
-        return bfsAll(robots, shelters.toSet(), grid)
+        return bfsAll(robots, shelters, grid)
     }
 
-    private fun bfsAll(robots: List<Point>, shelters: Set<Point>, grid: CharGrid): Long {
-        val queue = java.util.ArrayDeque<Pair<List<Point>, Long>>()
-        queue.offer(robots to 0L)
+    private fun bfsAll(robots: List<Point>, shelters: List<Point>, grid: CharGrid): Int {
+        fun cellId(point: Point): Int = point.first * grid[0].size + point.second
 
-        val visited = HashSet<List<Point>>()
-        visited.add(robots)
+        val start = robots.map(::cellId)
+        val shelterIds = shelters.mapTo(HashSet(), ::cellId)
+        val queue = java.util.ArrayDeque<Pair<List<Int>, Int>>()
+        queue.offer(start to 0)
+
+        val visited = HashSet<List<Int>>()
+        visited.add(start)
         while (queue.isNotEmpty()) {
             val (currRobots, currStep) = queue.poll()
 
-            if (shelters.containsAll(currRobots)) {
+            if (shelterIds.containsAll(currRobots)) {
                 return currStep
             }
 
             for (direction in Direction.entries) {
-                val newRobots = ArrayList<Point>()
-                for (robot in currRobots) {
-                    var newPoint = robot + direction.next
-                    if (newPoint !in grid || grid[newPoint] == '#') {
-                        newPoint = robot
+                val (rowOffset, colOffset) = direction.next
+                val newRobots = ArrayList<Int>(currRobots.size)
+                for (position in currRobots) {
+                    val row = (position / grid[0].size) + rowOffset
+                    val col = (position % grid[0].size) + colOffset
+                    val next = if (row in grid.indices && col in grid[row].indices && grid[row][col] != '#') {
+                        row * grid[0].size + col
+                    } else {
+                        position
                     }
-                    newRobots.add(newPoint)
+                    newRobots.add(next)
                 }
                 if (!visited.add(newRobots)) {
                     continue
