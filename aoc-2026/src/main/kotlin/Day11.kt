@@ -2,7 +2,6 @@ import java.util.function.LongBinaryOperator
 
 class Day11(title: String) : DayX(title) {
     var commands: List<Pair<(Long) -> Long, (Long) -> Boolean>> = ArrayList()
-    val trueCond = { _: Long -> true }
     override fun part1(): Any {
         commands = input.map { readCommand(it) }
         var acc = 2026L
