@@ -6,7 +6,8 @@ fun List<LongRange>.mergeRanges(): List<LongRange> {
     for (i in 1 until size) {
         val curr = this[i]
 
-        if (curr.first <= prev.last) {
+        val adjacent = prev.last < Long.MAX_VALUE && curr.first == prev.last + 1
+        if (curr.first <= prev.last || adjacent) {
             prev = LongRange(prev.first, maxOf(prev.last, curr.last))
         } else {
             result.add(prev)
